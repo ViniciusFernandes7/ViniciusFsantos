@@ -102,25 +102,21 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#inicio" aria-label="Iron Portfólio - início">
-          <span className="brand-mark">A</span>
           <span>IRON<span className="brand-light">PORTFÓLIO</span></span>
         </a>
-        <div className="system-status"><span className="status-dot" /> STARK SYSTEMS <span className="status-divider">/</span> STUDENT AREA</div>
+        <div className="system-status"><span className="status-dot" /> STARK SYSTEMS</div>
       </header>
 
       <section className="hero" id="inicio">
         <div className="hero-copy">
-          <span className="eyebrow"><span /> SISTEMA DE ORGANIZAÇÃO ACADÊMICA</span>
-          <h1>Seu conhecimento.<br /><span>Seu legado.</span></h1>
-          <p>Organize suas atividades, acompanhe sua evolução e mantenha sua jornada escolar em um só lugar.</p>
+          <h1>Vinicius<br /><span>Fernandes.</span></h1>
           <a className="hero-link" href="#areas">ACESSAR MEU PORTFÓLIO <span>↓</span></a>
         </div>
         <div className="reactor-wrap" aria-label="Reator Arc ilustrativo">
           <div className="reactor-glow" />
-          <div className="reactor reactor-outer"><div className="reactor reactor-middle"><div className="reactor-core"><span>STARK</span></div></div></div>
+          <div className="reactor reactor-outer"><div className="reactor reactor-middle"><div className="reactor-core" /></div></div>
           <span className="reactor-caption">ARC REACTOR <b>ONLINE</b></span>
         </div>
-        <div className="hero-index">MK<span>01</span></div>
       </section>
 
       <section className="workspace" id="areas">
@@ -173,8 +169,6 @@ function App() {
           <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : `Adicione sua primeira atividade do ${activeArea} para começar a organizar seu portfólio.`}</p>{!search && <button className="secondary-button" onClick={openNewForm}>ADICIONAR ATIVIDADE</button>}</div>
         )}
       </section>
-
-      <footer className="footer"><span>IRON PORTFÓLIO <b>© 2026</b></span><span>DESENVOLVIDO COM FOCO NO FUTURO <i>◆</i></span></footer>
     </main>
   )
 }
