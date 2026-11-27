@@ -1,16 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
-const STORAGE_KEY = 'iron-portfolio-activities'
-
-function loadActivities() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []
-  } catch {
-    return []
-  }
-}
-
 function formatDate(value) {
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
@@ -20,7 +10,8 @@ function formatDate(value) {
 
 function App() {
   const [activeArea, setActiveArea] = useState('SESI')
-  const [activities, setActivities] = useState(loadActivities)
+  const [activities, setActivities] = useState([])
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState(null)
@@ -28,8 +19,15 @@ function App() {
   const [form, setForm] = useState({ title: '', description: '', subject: '' })
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(activities))
-  }, [activities])
+    fetch('/api/activities')
+      .then((response) => {
+        if (!response.ok) throw new Error('Falha ao carregar atividades.')
+        return response.json()
+      })
+      .then(setActivities)
+      .catch(() => setNotice('Não foi possível conectar à API. Confira se o servidor está ligado.'))
+      .finally(() => setLoading(false))
+  }, [])
 
   const areaActivities = useMemo(
     () => activities.filter((item) => item.area === activeArea),
@@ -58,35 +56,40 @@ function App() {
     setShowForm(true)
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    const now = new Date().toISOString()
-
-    if (editingId) {
-      setActivities((current) =>
-        current.map((item) =>
-          item.id === editingId
-            ? { ...item, ...form, updatedAt: now }
-            : item,
-        ),
-      )
-      setNotice('Atividade atualizada com sucesso.')
-    } else {
-      setActivities((current) => [
-        { id: crypto.randomUUID(), ...form, area: activeArea, createdAt: now },
-        ...current,
-      ])
-      setNotice('Atividade adicionada com sucesso.')
+    try {
+      const response = await fetch(editingId ? `/api/activities/${editingId}` : '/api/activities', {
+        method: editingId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, area: activeArea }),
+      })
+      const result = response.status === 204 ? null : await response.json()
+      if (!response.ok) throw new Error(result?.message || 'Não foi possível salvar.')
+      if (editingId) {
+        setActivities((current) => current.map((item) => item.id === editingId ? result : item))
+        setNotice('Atividade atualizada com sucesso.')
+      } else {
+        setActivities((current) => [result, ...current])
+        setNotice('Atividade adicionada com sucesso.')
+      }
+      setShowForm(false)
+      setForm({ title: '', description: '', subject: '' })
+    } catch (error) {
+      setNotice(error.message || 'Erro ao conectar com a API.')
     }
-
-    setShowForm(false)
-    setForm({ title: '', description: '', subject: '' })
   }
 
-  function removeActivity(id) {
+  async function removeActivity(id) {
     if (!window.confirm('Tem certeza que deseja excluir esta atividade?')) return
-    setActivities((current) => current.filter((item) => item.id !== id))
-    setNotice('Atividade excluída.')
+    try {
+      const response = await fetch(`/api/activities/${id}`, { method: 'DELETE' })
+      if (!response.ok) throw new Error('Não foi possível excluir a atividade.')
+      setActivities((current) => current.filter((item) => item.id !== id))
+      setNotice('Atividade excluída.')
+    } catch (error) {
+      setNotice(error.message)
+    }
   }
 
   useEffect(() => {
@@ -154,7 +157,9 @@ function App() {
           </form>
         )}
 
-        {filteredActivities.length ? (
+        {loading ? (
+          <div className="empty-state"><h3>Carregando atividades...</h3><p>Conectando ao sistema Stark.</p></div>
+        ) : filteredActivities.length ? (
           <div className="activity-list">
             {filteredActivities.map((activity) => (
               <article className="activity-card" key={activity.id}>
