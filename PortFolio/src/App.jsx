@@ -1,121 +1,176 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
+const STORAGE_KEY = 'iron-portfolio-activities'
+
+function loadActivities() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []
+  } catch {
+    return []
+  }
+}
+
+function formatDate(value) {
+  return new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(value))
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [activeArea, setActiveArea] = useState('SESI')
+  const [activities, setActivities] = useState(loadActivities)
+  const [search, setSearch] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  const [notice, setNotice] = useState('')
+  const [form, setForm] = useState({ title: '', description: '', subject: '' })
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(activities))
+  }, [activities])
+
+  const areaActivities = useMemo(
+    () => activities.filter((item) => item.area === activeArea),
+    [activities, activeArea],
+  )
+
+  const filteredActivities = areaActivities.filter((item) =>
+    `${item.title} ${item.subject} ${item.description}`
+      .toLowerCase()
+      .includes(search.toLowerCase()),
+  )
+
+  function openNewForm() {
+    setEditingId(null)
+    setForm({ title: '', description: '', subject: '' })
+    setShowForm(true)
+  }
+
+  function openEditForm(activity) {
+    setEditingId(activity.id)
+    setForm({
+      title: activity.title,
+      description: activity.description,
+      subject: activity.subject,
+    })
+    setShowForm(true)
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const now = new Date().toISOString()
+
+    if (editingId) {
+      setActivities((current) =>
+        current.map((item) =>
+          item.id === editingId
+            ? { ...item, ...form, updatedAt: now }
+            : item,
+        ),
+      )
+      setNotice('Atividade atualizada com sucesso.')
+    } else {
+      setActivities((current) => [
+        { id: crypto.randomUUID(), ...form, area: activeArea, createdAt: now },
+        ...current,
+      ])
+      setNotice('Atividade adicionada com sucesso.')
+    }
+
+    setShowForm(false)
+    setForm({ title: '', description: '', subject: '' })
+  }
+
+  function removeActivity(id) {
+    if (!window.confirm('Tem certeza que deseja excluir esta atividade?')) return
+    setActivities((current) => current.filter((item) => item.id !== id))
+    setNotice('Atividade excluída.')
+  }
+
+  useEffect(() => {
+    if (!notice) return
+    const timeout = window.setTimeout(() => setNotice(''), 3000)
+    return () => window.clearTimeout(timeout)
+  }, [notice])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#inicio" aria-label="Iron Portfólio - início">
+          <span className="brand-mark">A</span>
+          <span>IRON<span className="brand-light">PORTFÓLIO</span></span>
+        </a>
+        <div className="system-status"><span className="status-dot" /> STARK SYSTEMS <span className="status-divider">/</span> STUDENT AREA</div>
+      </header>
+
+      <section className="hero" id="inicio">
+        <div className="hero-copy">
+          <span className="eyebrow"><span /> SISTEMA DE ORGANIZAÇÃO ACADÊMICA</span>
+          <h1>Seu conhecimento.<br /><span>Seu legado.</span></h1>
+          <p>Organize suas atividades, acompanhe sua evolução e mantenha sua jornada escolar em um só lugar.</p>
+          <a className="hero-link" href="#areas">ACESSAR MEU PORTFÓLIO <span>↓</span></a>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+        <div className="reactor-wrap" aria-label="Reator Arc ilustrativo">
+          <div className="reactor-glow" />
+          <div className="reactor reactor-outer"><div className="reactor reactor-middle"><div className="reactor-core"><span>STARK</span></div></div></div>
+          <span className="reactor-caption">ARC REACTOR <b>ONLINE</b></span>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+        <div className="hero-index">MK<span>01</span></div>
       </section>
 
-      <div className="ticks"></div>
+      <section className="workspace" id="areas">
+        <div className="section-heading">
+          <div><span className="eyebrow">CENTRAL DE ATIVIDADES</span><h2>Meu espaço acadêmico</h2></div>
+          <div className="total-count"><strong>{activities.length.toString().padStart(2, '0')}</strong><span>ATIVIDADES<br />REGISTRADAS</span></div>
+        </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="area-tabs" role="tablist" aria-label="Área escolar">
+          {['SESI', 'SENAI'].map((area) => (
+            <button key={area} className={activeArea === area ? 'area-tab active' : 'area-tab'} onClick={() => { setActiveArea(area); setSearch(''); setShowForm(false) }} role="tab" aria-selected={activeArea === area}>
+              <span className="tab-symbol">{area === 'SESI' ? '01' : '02'}</span><span><b>{area}</b><small>{area === 'SESI' ? 'ENSINO MÉDIO' : 'FORMAÇÃO TÉCNICA'}</small></span><span className="tab-arrow">↗</span>
+            </button>
+          ))}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+
+        <div className="activity-toolbar">
+          <div><span className="eyebrow">ARQUIVO {activeArea}</span><h3>Atividades</h3></div>
+          <div className="toolbar-actions">
+            <input className="search-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar atividade..." aria-label="Buscar atividade" />
+            <button className="primary-button" onClick={openNewForm}><span>＋</span> NOVA ATIVIDADE</button>
+          </div>
         </div>
+
+        {notice && <div className="notice" role="status">{notice}</div>}
+
+        {showForm && (
+          <form className="activity-form" onSubmit={handleSubmit}>
+            <div className="form-heading"><div><span className="eyebrow">{editingId ? 'EDITAR REGISTRO' : 'NOVO REGISTRO'}</span><h3>{editingId ? 'Atualizar atividade' : 'Adicionar atividade'}</h3></div><button type="button" className="close-button" onClick={() => setShowForm(false)} aria-label="Fechar">×</button></div>
+            <label>Título da atividade<input required maxLength="80" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Ex.: Projeto de matemática" /></label>
+            <label>Matéria ou curso<input required maxLength="60" value={form.subject} onChange={(event) => setForm({ ...form, subject: event.target.value })} placeholder="Ex.: Matemática" /></label>
+            <label>Descrição<textarea rows="3" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Conte um pouco sobre a atividade..." /></label>
+            <div className="form-actions"><button type="button" className="secondary-button" onClick={() => setShowForm(false)}>CANCELAR</button><button className="primary-button" type="submit">SALVAR ATIVIDADE</button></div>
+          </form>
+        )}
+
+        {filteredActivities.length ? (
+          <div className="activity-list">
+            {filteredActivities.map((activity) => (
+              <article className="activity-card" key={activity.id}>
+                <div className="activity-icon">✳</div>
+                <div className="activity-info"><span className="activity-subject">{activity.subject}</span><h4>{activity.title}</h4><p>{activity.description || 'Sem descrição.'}</p><small>CRIADA EM {formatDate(activity.createdAt)}{activity.updatedAt ? ` · EDITADA EM ${formatDate(activity.updatedAt)}` : ''}</small></div>
+                <div className="activity-actions"><button onClick={() => openEditForm(activity)} aria-label={`Editar ${activity.title}`}>EDITAR</button><button onClick={() => removeActivity(activity.id)} aria-label={`Excluir ${activity.title}`}>EXCLUIR</button></div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : `Adicione sua primeira atividade do ${activeArea} para começar a organizar seu portfólio.`}</p>{!search && <button className="secondary-button" onClick={openNewForm}>ADICIONAR ATIVIDADE</button>}</div>
+        )}
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <footer className="footer"><span>IRON PORTFÓLIO <b>© 2026</b></span><span>DESENVOLVIDO COM FOCO NO FUTURO <i>◆</i></span></footer>
+    </main>
   )
 }
 
