@@ -102,7 +102,7 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#inicio" aria-label="Iron Portfólio - início">
-          <span>IRON<span className="brand-light">PORTFÓLIO</span></span>
+          <span className="brand-light">PORTFÓLIO</span>
         </a>
         <div className="system-status"><span className="status-dot" /> STARK SYSTEMS</div>
       </header>
