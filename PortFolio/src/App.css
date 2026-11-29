@@ -125,3 +125,14 @@
   .about-section { padding: 30px 0; }
   .activity-image { width: 100%; height: 180px; flex-basis: 100%; }
 }
+
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at top, #8d222522, transparent 45%), var(--background); }
+.login-box { width: min(420px, 100%); display: grid; gap: 16px; padding: 32px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 18px 60px #0005; }
+.login-box h1 { margin: 0; font: 700 34px 'Barlow Condensed', sans-serif; }
+.login-box p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.login-box label { display: grid; gap: 7px; color: #cbd0d8; font-size: 12px; }
+.login-box input { width: 100%; padding: 12px 14px; color: var(--text); background: #0c1017; border: 1px solid var(--line); outline: none; }
+.login-box input:focus { border-color: var(--gold); }
+.login-error { padding: 10px; color: #ff9da3; background: #d52b3518; border: 1px solid #d52b3555; font-size: 12px; }
+.logout-button { padding: 9px 14px; color: var(--gold); background: transparent; border: 1px solid var(--line); font: 600 11px 'Barlow Condensed', sans-serif; letter-spacing: 1px; cursor: pointer; }
+.logout-button:hover { border-color: var(--gold); }
