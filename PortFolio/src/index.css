@@ -7,15 +7,15 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --bg: #090b10;
-  --panel: #11151d;
-  --panel-light: #171d27;
+  --bg: #090c12;
+  --panel: #131923;
+  --panel-light: #1b2430;
   --text: #f3f3f3;
-  --muted: #89919e;
-  --red: #d52b35;
-  --red-dark: #8e1722;
-  --gold: #d6a85c;
-  --line: rgba(255,255,255,.09);
+  --muted: #9aa5b3;
+  --red: #df3943;
+  --red-dark: #9f2933;
+  --gold: #e0b76e;
+  --line: rgba(210,220,235,.12);
 }
 
 * { box-sizing: border-box; }
