@@ -3,15 +3,40 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const folder = path.dirname(fileURLToPath(import.meta.url))
-const dataFile = path.join(folder, '..', 'data', 'activities.json')
+const dataFolder = path.join(folder, '..', 'data')
+const dataFile = path.join(dataFolder, 'activities.json')
+let saveQueue = Promise.resolve()
 
 async function readActivities() {
-  const data = await fs.readFile(dataFile, 'utf8')
-  return JSON.parse(data)
+  await fs.mkdir(dataFolder, { recursive: true })
+  try {
+    const data = await fs.readFile(dataFile, 'utf8')
+    return JSON.parse(data)
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    await fs.writeFile(dataFile, '[]', 'utf8')
+    return []
+  }
 }
 
-async function saveActivities(activities) {
-  await fs.writeFile(dataFile, JSON.stringify(activities, null, 2))
+function saveActivities(activities) {
+  const save = async () => {
+    await fs.mkdir(dataFolder, { recursive: true })
+    const temporaryFile = `${dataFile}.tmp`
+    const backupFile = `${dataFile}.bak`
+
+    try {
+      await fs.copyFile(dataFile, backupFile)
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+
+    await fs.writeFile(temporaryFile, JSON.stringify(activities, null, 2), 'utf8')
+    await fs.rename(temporaryFile, dataFile)
+  }
+
+  saveQueue = saveQueue.then(save, save)
+  return saveQueue
 }
 
 export async function getAllActivities() {
