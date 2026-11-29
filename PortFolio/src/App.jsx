@@ -15,6 +15,11 @@ function App() {
     document.title = 'Portfolio de Vinicius Fernandes'
   }, [])
 
+  const [autenticado, setAutenticado] = useState(false)
+  const [verificandoLogin, setVerificandoLogin] = useState(true)
+  const [usuario, setUsuario] = useState('')
+  const [senha, setSenha] = useState('')
+  const [erroLogin, setErroLogin] = useState('')
   const [activeArea, setActiveArea] = useState('SESI')
   const [activities, setActivities] = useState([])
   const [loading, setLoading] = useState(true)
@@ -25,15 +30,58 @@ function App() {
   const [form, setForm] = useState(emptyForm)
 
   useEffect(() => {
+    fetch('/api/auth/status')
+      .then((response) => response.json())
+      .then((data) => setAutenticado(data.autenticado))
+      .catch(() => setErroLogin('Não foi possível conectar ao servidor.'))
+      .finally(() => setVerificandoLogin(false))
+  }, [])
+
+  useEffect(() => {
+    if (!autenticado) return
+
     fetch('/api/activities')
       .then((response) => {
+        if (response.status === 401) {
+          setAutenticado(false)
+          throw new Error('Sua sessão terminou. Entre novamente.')
+        }
         if (!response.ok) throw new Error('Falha ao carregar atividades.')
         return response.json()
       })
-      .then(setActivities)
-      .catch(() => setNotice('Não foi possível conectar à API. Confira se o servidor está ligado.'))
+      .then((data) => {
+        if (data) setActivities(data)
+      })
+      .catch((error) => setNotice(error.message || 'Não foi possível conectar à API.'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [autenticado])
+
+  async function fazerLogin(event) {
+    event.preventDefault()
+    setErroLogin('')
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario, senha }),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.message || 'Não foi possível entrar.')
+      setAutenticado(true)
+      setSenha('')
+    } catch (error) {
+      setErroLogin(error.message)
+    }
+  }
+
+  async function fazerLogout() {
+    await fetch('/api/auth/logout', { method: 'POST' })
+    setAutenticado(false)
+    setActivities([])
+    setSenha('')
+    setUsuario('')
+  }
 
   const areaActivities = useMemo(
     () => activities.filter((item) => item.area === activeArea),
@@ -132,12 +180,37 @@ function App() {
     return () => window.clearTimeout(timeout)
   }, [notice])
 
+  if (verificandoLogin) {
+    return <main className="login-page"><p>Verificando acesso...</p></main>
+  }
+
+  if (!autenticado) {
+    return (
+      <main className="login-page">
+        <form className="login-box" onSubmit={fazerLogin}>
+          <span className="eyebrow">ÁREA RESTRITA</span>
+          <h1>Entrar no portfólio</h1>
+          <p>Digite seu usuário e sua senha para acessar suas atividades.</p>
+          <label>Usuário
+            <input value={usuario} onChange={(event) => setUsuario(event.target.value)} autoComplete="username" required />
+          </label>
+          <label>Senha
+            <input type="password" value={senha} onChange={(event) => setSenha(event.target.value)} autoComplete="current-password" required />
+          </label>
+          {erroLogin && <div className="login-error">{erroLogin}</div>}
+          <button className="primary-button" type="submit">ENTRAR</button>
+        </form>
+      </main>
+    )
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#inicio" aria-label="Portfólio de Vinicius Fernandes">
           <span className="brand-light">PORTFÓLIO DE VINICIUS FERNANDES</span>
         </a>
+        <button className="logout-button" onClick={fazerLogout}>SAIR</button>
       </header>
 
       <section className="hero" id="inicio">
