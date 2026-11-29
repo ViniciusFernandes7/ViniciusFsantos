@@ -1,83 +1,161 @@
 import { randomUUID } from 'node:crypto'
-import { getAllActivities, saveAllActivities } from '../models/activityModel.js'
+import {
+  getAllActivities,
+  getActivityById,
+  createActivity as saveActivity,
+  updateActivity as saveUpdate,
+  deleteActivity as removeActivity,
+} from '../models/activityModel.js'
+
+const areas = ['SESI', 'SENAI']
+
+function validateActivity(data, partial = false) {
+  const allowedFields = ['title', 'description', 'subject', 'area']
+  const hasInvalidField = Object.keys(data).some((field) => !allowedFields.includes(field))
+
+  if (hasInvalidField) return 'Campo inválido.'
+
+  if (partial && Object.keys(data).length === 0) {
+    return 'Informe pelo menos um campo para atualizar.'
+  }
+
+  if (!partial && (!data.title || !data.subject || !data.area)) {
+    return 'Título, matéria e área são obrigatórios.'
+  }
+
+  if (data.title !== undefined && (typeof data.title !== 'string' || !data.title.trim())) {
+    return 'Informe um título válido.'
+  }
+
+  if (data.subject !== undefined && (typeof data.subject !== 'string' || !data.subject.trim())) {
+    return 'Informe uma matéria válida.'
+  }
+
+  if (data.description !== undefined && typeof data.description !== 'string') {
+    return 'A descrição deve ser um texto.'
+  }
+
+  if (data.area !== undefined && !areas.includes(data.area)) {
+    return 'A área deve ser SESI ou SENAI.'
+  }
+
+  if (data.title && data.title.length > 80) return 'O título deve ter até 80 caracteres.'
+  if (data.subject && data.subject.length > 60) return 'A matéria deve ter até 60 caracteres.'
+
+  return null
+}
+
+function cleanData(data) {
+  const cleaned = { ...data }
+
+  for (const field of ['title', 'description', 'subject']) {
+    if (typeof cleaned[field] === 'string') cleaned[field] = cleaned[field].trim()
+  }
+
+  return cleaned
+}
 
 export async function listActivities(req, res) {
   try {
-    const activities = await getAllActivities()
-    res.json(activities)
+    let activities = await getAllActivities()
+    const { area, search } = req.query
+
+    if (area) activities = activities.filter((item) => item.area === area.toUpperCase())
+    if (search) {
+      const term = search.toLowerCase()
+      activities = activities.filter((item) =>
+        `${item.title} ${item.subject} ${item.description}`.toLowerCase().includes(term),
+      )
+    }
+
+    return res.json(activities)
   } catch {
-    res.status(500).json({ message: 'Não foi possível carregar as atividades.' })
+    return res.status(500).json({ message: 'Não foi possível carregar as atividades.' })
+  }
+}
+
+export async function getActivity(req, res) {
+  try {
+    const activity = await getActivityById(req.params.id)
+
+    if (!activity) return res.status(404).json({ message: 'Atividade não encontrada.' })
+
+    return res.json(activity)
+  } catch {
+    return res.status(500).json({ message: 'Não foi possível buscar a atividade.' })
   }
 }
 
 export async function createActivity(req, res) {
-  const { title, description = '', subject, area } = req.body
+  const error = validateActivity(req.body)
 
-  if (!title?.trim() || !subject?.trim() || !['SESI', 'SENAI'].includes(area)) {
-    return res.status(400).json({ message: 'Informe título, matéria e uma área válida.' })
-  }
+  if (error) return res.status(400).json({ message: error })
 
   try {
-    const activities = await getAllActivities()
+    const data = cleanData(req.body)
     const activity = {
       id: randomUUID(),
-      title: title.trim(),
-      description: description.trim(),
-      subject: subject.trim(),
-      area,
+      ...data,
+      description: data.description || '',
       createdAt: new Date().toISOString(),
+      updatedAt: null,
     }
 
-    activities.unshift(activity)
-    await saveAllActivities(activities)
-    res.status(201).json(activity)
+    await saveActivity(activity)
+    return res.status(201).json(activity)
   } catch {
-    res.status(500).json({ message: 'Não foi possível salvar a atividade.' })
+    return res.status(500).json({ message: 'Não foi possível cadastrar a atividade.' })
   }
 }
 
 export async function updateActivity(req, res) {
-  const { title, description = '', subject } = req.body
+  const error = validateActivity(req.body)
 
-  if (!title?.trim() || !subject?.trim()) {
-    return res.status(400).json({ message: 'Título e matéria são obrigatórios.' })
-  }
+  if (error) return res.status(400).json({ message: error })
 
   try {
-    const activities = await getAllActivities()
-    const index = activities.findIndex((item) => item.id === req.params.id)
-
-    if (index === -1) {
-      return res.status(404).json({ message: 'Atividade não encontrada.' })
-    }
-
-    activities[index] = {
-      ...activities[index],
-      title: title.trim(),
-      description: description.trim(),
-      subject: subject.trim(),
+    const data = cleanData(req.body)
+    const activity = await saveUpdate(req.params.id, {
+      ...data,
+      description: data.description || '',
       updatedAt: new Date().toISOString(),
-    }
+    })
 
-    await saveAllActivities(activities)
-    res.json(activities[index])
+    if (!activity) return res.status(404).json({ message: 'Atividade não encontrada.' })
+
+    return res.json(activity)
   } catch {
-    res.status(500).json({ message: 'Não foi possível atualizar a atividade.' })
+    return res.status(500).json({ message: 'Não foi possível atualizar a atividade.' })
+  }
+}
+
+export async function patchActivity(req, res) {
+  const error = validateActivity(req.body, true)
+
+  if (error) return res.status(400).json({ message: error })
+
+  try {
+    const activity = await saveUpdate(req.params.id, {
+      ...cleanData(req.body),
+      updatedAt: new Date().toISOString(),
+    })
+
+    if (!activity) return res.status(404).json({ message: 'Atividade não encontrada.' })
+
+    return res.json(activity)
+  } catch {
+    return res.status(500).json({ message: 'Não foi possível atualizar a atividade.' })
   }
 }
 
 export async function deleteActivity(req, res) {
   try {
-    const activities = await getAllActivities()
-    const updatedActivities = activities.filter((item) => item.id !== req.params.id)
+    const deleted = await removeActivity(req.params.id)
 
-    if (updatedActivities.length === activities.length) {
-      return res.status(404).json({ message: 'Atividade não encontrada.' })
-    }
+    if (!deleted) return res.status(404).json({ message: 'Atividade não encontrada.' })
 
-    await saveAllActivities(updatedActivities)
-    res.status(204).end()
+    return res.status(200).json({ message: 'Atividade excluída com sucesso.' })
   } catch {
-    res.status(500).json({ message: 'Não foi possível excluir a atividade.' })
+    return res.status(500).json({ message: 'Não foi possível excluir a atividade.' })
   }
 }
