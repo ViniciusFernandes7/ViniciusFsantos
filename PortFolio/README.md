@@ -1,19 +1,67 @@
-# React + Vite
+# Portfólio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Projeto de portfólio escolar feito com React, Vite e uma API simples em Express.
 
-Currently, two official plugins are available:
+## Como executar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Dentro da pasta `PortFolio`, instale as dependências:
 
-## React Compiler
+```bash
+npm install
+```
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+Inicie o site e a API juntos:
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+```bash
+npm run dev
+```
 
-## Expanding the ESLint configuration
+- Site: http://localhost:5173
+- API: http://localhost:3001
+- Verificar API: http://localhost:3001/api/health
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Os dados ficam salvos em `server/data/activities.json`.
+
+## Organização do backend
+
+- `server/models`: leitura e gravação das atividades.
+- `server/controllers`: regras e respostas da API.
+- `server/routes`: caminhos das requisições.
+- `server/data`: arquivo com as atividades.
+- `server/server.js`: inicialização do servidor.
+
+## Rotas para testar no Postman
+
+Todas as rotas começam com `http://localhost:3001/api`.
+
+| Método | Rota | Função |
+| --- | --- | --- |
+| GET | `/health` | Verificar se a API está funcionando |
+| GET | `/activities` | Listar atividades |
+| GET | `/activities/:id` | Buscar uma atividade |
+| POST | `/activities` | Cadastrar atividade |
+| PUT | `/activities/:id` | Atualizar todos os campos |
+| PATCH | `/activities/:id` | Atualizar alguns campos |
+| DELETE | `/activities/:id` | Excluir atividade |
+
+Também é possível filtrar a lista:
+- `GET /activities?area=SESI`
+- `GET /activities?area=SENAI`
+- `GET /activities?search=matematica`
+
+## Exemplo de cadastro (POST)
+
+Envie o corpo como JSON:
+
+```json
+{
+  "title": "Projeto de matemática",
+  "description": "Atividade do segundo bimestre.",
+  "subject": "Matemática",
+  "area": "SESI"
+}
+```
+
+Para atualizar com PUT, envie os mesmos campos. Para PATCH, envie somente os campos que deseja alterar.
+
+A área deve ser `SESI` ou `SENAI`. O cadastro cria automaticamente o ID e a data. A atualização registra a data de edição.
