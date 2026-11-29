@@ -3,7 +3,7 @@ import './App.css'
 
 const emptyForm = { title: '', description: '', subject: '', image: '' }
 
-function formatDate(value) {
+function formatarData(value) {
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
     timeStyle: 'short',
@@ -11,6 +11,10 @@ function formatDate(value) {
 }
 
 function App() {
+  useEffect(() => {
+    document.title = 'Portfolio de Vinicius Fernandes'
+  }, [])
+
   const [activeArea, setActiveArea] = useState('SESI')
   const [activities, setActivities] = useState([])
   const [loading, setLoading] = useState(true)
@@ -42,13 +46,13 @@ function App() {
       .includes(search.toLowerCase()),
   )
 
-  function openNewForm() {
+  function abrirNovaAtividade() {
     setEditingId(null)
     setForm(emptyForm)
     setShowForm(true)
   }
 
-  function openEditForm(activity) {
+  function editarAtividade(activity) {
     setEditingId(activity.id)
     setForm({
       title: activity.title,
@@ -59,7 +63,7 @@ function App() {
     setShowForm(true)
   }
 
-  async function handleImageChange(event) {
+  async function selecionarImagem(event) {
     const file = event.target.files[0]
     if (!file) return
 
@@ -81,7 +85,7 @@ function App() {
     reader.readAsDataURL(file)
   }
 
-  async function handleSubmit(event) {
+  async function salvarAtividade(event) {
     event.preventDefault()
 
     try {
@@ -108,7 +112,7 @@ function App() {
     }
   }
 
-  async function removeActivity(id) {
+  async function excluirAtividade(id) {
     if (!window.confirm('Tem certeza que deseja excluir esta atividade?')) return
 
     try {
@@ -150,7 +154,7 @@ function App() {
       <section className="about-section" id="sobre">
         <span className="eyebrow">UM POUCO SOBRE MIM</span>
         <h2>Sobre mim</h2>
-        <p>Escreva aqui um texto para apresentar quem você é, seus interesses, seus objetivos e um pouco da sua trajetória.</p>
+        <p>Edite este texto no arquivo src/App.jsx para contar um pouco sobre você, seus estudos, seus interesses e seus objetivos.</p>
       </section>
 
       <section className="workspace" id="areas">
@@ -171,19 +175,19 @@ function App() {
           <div><span className="eyebrow">ARQUIVO {activeArea}</span><h3>Atividades</h3></div>
           <div className="toolbar-actions">
             <input className="search-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar atividade..." aria-label="Buscar atividade" />
-            <button className="primary-button" onClick={openNewForm}><span>＋</span> NOVA ATIVIDADE</button>
+            <button className="primary-button" onClick={abrirNovaAtividade}><span>＋</span> NOVA ATIVIDADE</button>
           </div>
         </div>
 
         {notice && <div className="notice" role="status">{notice}</div>}
 
         {showForm && (
-          <form className="activity-form" onSubmit={handleSubmit}>
+          <form className="activity-form" onSubmit={salvarAtividade}>
             <div className="form-heading"><div><span className="eyebrow">{editingId ? 'EDITAR REGISTRO' : 'NOVO REGISTRO'}</span><h3>{editingId ? 'Atualizar atividade' : 'Adicionar atividade'}</h3></div><button type="button" className="close-button" onClick={() => setShowForm(false)} aria-label="Fechar">×</button></div>
             <label>Título da atividade<input required maxLength="80" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Ex.: Projeto de matemática" /></label>
             <label>Matéria ou curso<input required maxLength="60" value={form.subject} onChange={(event) => setForm({ ...form, subject: event.target.value })} placeholder="Ex.: Matemática" /></label>
             <label>Descrição<textarea rows="3" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Conte um pouco sobre a atividade..." /></label>
-            <label>Imagem da atividade <small className="image-help">JPG, PNG ou WEBP · até 2 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} /></label>
+            <label>Imagem da atividade <small className="image-help">JPG, PNG ou WEBP · até 2 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={selecionarImagem} /></label>
             {form.image && <div className="image-preview"><img src={form.image} alt="Prévia da atividade" /><button type="button" className="secondary-button" onClick={() => setForm({ ...form, image: '' })}>REMOVER IMAGEM</button></div>}
             <div className="form-actions"><button type="button" className="secondary-button" onClick={() => setShowForm(false)}>CANCELAR</button><button className="primary-button" type="submit">SALVAR ATIVIDADE</button></div>
           </form>
@@ -196,13 +200,13 @@ function App() {
             {filteredActivities.map((activity) => (
               <article className="activity-card" key={activity.id}>
                 {activity.image ? <img className="activity-image" src={activity.image} alt={activity.title} /> : <div className="activity-icon">✳</div>}
-                <div className="activity-info"><span className="activity-subject">{activity.subject}</span><h4>{activity.title}</h4><p>{activity.description || 'Sem descrição.'}</p><small>CRIADA EM {formatDate(activity.createdAt)}{activity.updatedAt ? ` · EDITADA EM ${formatDate(activity.updatedAt)}` : ''}</small></div>
-                <div className="activity-actions"><button onClick={() => openEditForm(activity)} aria-label={`Editar ${activity.title}`}>EDITAR</button><button onClick={() => removeActivity(activity.id)} aria-label={`Excluir ${activity.title}`}>EXCLUIR</button></div>
+                <div className="activity-info"><span className="activity-subject">{activity.subject}</span><h4>{activity.title}</h4><p>{activity.description || 'Sem descrição.'}</p><small>CRIADA EM {formatarData(activity.createdAt)}{activity.updatedAt ? ` · EDITADA EM ${formatarData(activity.updatedAt)}` : ''}</small></div>
+                <div className="activity-actions"><button onClick={() => editarAtividade(activity)} aria-label={`Editar ${activity.title}`}>EDITAR</button><button onClick={() => excluirAtividade(activity.id)} aria-label={`Excluir ${activity.title}`}>EXCLUIR</button></div>
               </article>
             ))}
           </div>
         ) : (
-          <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : `Adicione sua primeira atividade do ${activeArea} para começar a organizar seu portfólio.`}</p>{!search && <button className="secondary-button" onClick={openNewForm}>ADICIONAR ATIVIDADE</button>}</div>
+          <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : `Adicione sua primeira atividade do ${activeArea} para começar a organizar seu portfólio.`}</p>{!search && <button className="secondary-button" onClick={abrirNovaAtividade}>ADICIONAR ATIVIDADE</button>}</div>
         )}
       </section>
     </main>
