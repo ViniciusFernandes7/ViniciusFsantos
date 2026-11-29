@@ -138,3 +138,17 @@
 .logout-button:hover { border-color: var(--gold); }
 
 .login-panel { width: min(460px, 100%); margin: 22px 0; }
+
+.system-status { display: inline-flex; align-items: center; white-space: nowrap; }
+.status-dot { flex: 0 0 7px; animation: jarvis-pulse 1.8s ease-in-out infinite; }
+@keyframes jarvis-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 12px #53c98a; }
+  50% { opacity: .45; box-shadow: 0 0 3px #53c98a; }
+}
+.ironman-section { display: grid; grid-template-columns: minmax(190px, .7fr) 1.3fr; gap: 32px; align-items: start; padding: 34px 0 42px; border-bottom: 1px solid var(--line); }
+.ironman-section h2 { margin: 8px 0 0; font: 700 30px 'Barlow Condensed', sans-serif; }
+.ironman-section p { max-width: 720px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+@media (max-width: 760px) {
+  .system-status { font-size: 9px; letter-spacing: .8px; }
+  .ironman-section { grid-template-columns: 1fr; gap: 14px; padding: 28px 0 32px; }
+}
