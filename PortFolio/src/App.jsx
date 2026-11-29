@@ -220,14 +220,6 @@ function App() {
         <p>Edite este texto no arquivo src/App.jsx para contar um pouco sobre você, seus estudos, seus interesses e seus objetivos.</p>
       </section>
 
-      <section className="ironman-section">
-        <div>
-          <span className="eyebrow">SISTEMA INSPIRADO NA STARK INDUSTRIES</span>
-          <h2>Homem de Ferro</h2>
-        </div>
-        <p>Tony Stark é um inventor e engenheiro brilhante que desenvolve uma armadura tecnológica para se tornar o Homem de Ferro. Com inteligência, criatividade e tecnologia, ele transforma ideias em soluções. O reator arcano é uma das marcas mais conhecidas de sua armadura e representa a energia que mantém o sistema funcionando.</p>
-      </section>
-
       <section className="workspace" id="areas">
         <div className="section-heading">
           <div><span className="eyebrow">CENTRAL DE ATIVIDADES</span><h2>Meu espaço acadêmico</h2></div>
@@ -280,6 +272,8 @@ function App() {
           <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : `Adicione sua primeira atividade do ${activeArea} para começar a organizar seu portfólio.`}</p>{!search && autenticado && <button className="secondary-button" onClick={abrirNovaAtividade}>ADICIONAR ATIVIDADE</button>}</div>
         )}
       </section>
+
+      <footer className="footer">INSPIRADO EM HOMEM DE FERRO · O MELHOR VINGADOR</footer>
     </main>
   )
 }
