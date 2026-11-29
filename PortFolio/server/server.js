@@ -1,5 +1,13 @@
 import express from 'express'
 import activityRoutes from './routes/activityRoutes.js'
+import authRoutes from './routes/authRoutes.js'
+import { verificarSessao } from './controllers/authController.js'
+
+try {
+  process.loadEnvFile()
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error
+}
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -10,7 +18,8 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API funcionando.' })
 })
 
-app.use('/api/activities', activityRoutes)
+app.use('/api/auth', authRoutes)
+app.use('/api/activities', verificarSessao, activityRoutes)
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Rota não encontrada.' })
