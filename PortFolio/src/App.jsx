@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
+const emptyForm = { title: '', description: '', subject: '', image: '' }
+
 function formatDate(value) {
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
@@ -16,7 +18,7 @@ function App() {
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [notice, setNotice] = useState('')
-  const [form, setForm] = useState({ title: '', description: '', subject: '' })
+  const [form, setForm] = useState(emptyForm)
 
   useEffect(() => {
     fetch('/api/activities')
@@ -42,7 +44,7 @@ function App() {
 
   function openNewForm() {
     setEditingId(null)
-    setForm({ title: '', description: '', subject: '' })
+    setForm(emptyForm)
     setShowForm(true)
   }
 
@@ -50,31 +52,57 @@ function App() {
     setEditingId(activity.id)
     setForm({
       title: activity.title,
-      description: activity.description,
+      description: activity.description || '',
       subject: activity.subject,
+      image: activity.image || '',
     })
     setShowForm(true)
   }
 
+  async function handleImageChange(event) {
+    const file = event.target.files[0]
+    if (!file) return
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setNotice('Escolha uma imagem JPG, PNG ou WEBP.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setNotice('A imagem deve ter no máximo 2 MB.')
+      event.target.value = ''
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => setForm((current) => ({ ...current, image: reader.result }))
+    reader.onerror = () => setNotice('Não foi possível carregar essa imagem.')
+    reader.readAsDataURL(file)
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
+
     try {
       const response = await fetch(editingId ? `/api/activities/${editingId}` : '/api/activities', {
         method: editingId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, area: activeArea }),
       })
-      const result = response.status === 204 ? null : await response.json()
-      if (!response.ok) throw new Error(result?.message || 'Não foi possível salvar.')
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message || 'Não foi possível salvar.')
+
       if (editingId) {
         setActivities((current) => current.map((item) => item.id === editingId ? result : item))
-        setNotice('Atividade atualizada com sucesso.')
+        setNotice('Atividade atualizada e salva.')
       } else {
         setActivities((current) => [result, ...current])
-        setNotice('Atividade adicionada com sucesso.')
+        setNotice('Atividade cadastrada e salva.')
       }
+
       setShowForm(false)
-      setForm({ title: '', description: '', subject: '' })
+      setForm(emptyForm)
     } catch (error) {
       setNotice(error.message || 'Erro ao conectar com a API.')
     }
@@ -82,9 +110,11 @@ function App() {
 
   async function removeActivity(id) {
     if (!window.confirm('Tem certeza que deseja excluir esta atividade?')) return
+
     try {
       const response = await fetch(`/api/activities/${id}`, { method: 'DELETE' })
-      if (!response.ok) throw new Error('Não foi possível excluir a atividade.')
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message || 'Não foi possível excluir.')
       setActivities((current) => current.filter((item) => item.id !== id))
       setNotice('Atividade excluída.')
     } catch (error) {
@@ -94,29 +124,33 @@ function App() {
 
   useEffect(() => {
     if (!notice) return
-    const timeout = window.setTimeout(() => setNotice(''), 3000)
+    const timeout = window.setTimeout(() => setNotice(''), 4000)
     return () => window.clearTimeout(timeout)
   }, [notice])
 
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#inicio" aria-label="Iron Portfólio - início">
-          <span className="brand-light">PORTFÓLIO</span>
+        <a className="brand" href="#inicio" aria-label="Portfólio de Vinicius Fernandes">
+          <span className="brand-light">PORTFÓLIO DE VINICIUS FERNANDES</span>
         </a>
-        <div className="system-status"><span className="status-dot" /> STARK SYSTEMS</div>
       </header>
 
       <section className="hero" id="inicio">
         <div className="hero-copy">
           <h1>Vinicius<br /><span>Fernandes</span></h1>
-          <a className="hero-link" href="#areas">ACESSAR MEU PORTFÓLIO <span>↓</span></a>
+          <a className="hero-link" href="#sobre">SOBRE MIM <span>↓</span></a>
         </div>
-        <div className="reactor-wrap" aria-label="Reator Arc ilustrativo">
+        <div className="reactor-wrap" aria-hidden="true">
           <div className="reactor-glow" />
           <div className="reactor reactor-outer"><div className="reactor reactor-middle"><div className="reactor-core" /></div></div>
-          <span className="reactor-caption">ARC REACTOR <b>ONLINE</b></span>
         </div>
+      </section>
+
+      <section className="about-section" id="sobre">
+        <span className="eyebrow">UM POUCO SOBRE MIM</span>
+        <h2>Sobre mim</h2>
+        <p>Escreva aqui um texto para apresentar quem você é, seus interesses, seus objetivos e um pouco da sua trajetória.</p>
       </section>
 
       <section className="workspace" id="areas">
@@ -149,17 +183,19 @@ function App() {
             <label>Título da atividade<input required maxLength="80" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Ex.: Projeto de matemática" /></label>
             <label>Matéria ou curso<input required maxLength="60" value={form.subject} onChange={(event) => setForm({ ...form, subject: event.target.value })} placeholder="Ex.: Matemática" /></label>
             <label>Descrição<textarea rows="3" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Conte um pouco sobre a atividade..." /></label>
+            <label>Imagem da atividade <small className="image-help">JPG, PNG ou WEBP · até 2 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} /></label>
+            {form.image && <div className="image-preview"><img src={form.image} alt="Prévia da atividade" /><button type="button" className="secondary-button" onClick={() => setForm({ ...form, image: '' })}>REMOVER IMAGEM</button></div>}
             <div className="form-actions"><button type="button" className="secondary-button" onClick={() => setShowForm(false)}>CANCELAR</button><button className="primary-button" type="submit">SALVAR ATIVIDADE</button></div>
           </form>
         )}
 
         {loading ? (
-          <div className="empty-state"><h3>Carregando atividades...</h3><p>Conectando ao sistema Stark.</p></div>
+          <div className="empty-state"><h3>Carregando atividades...</h3><p>Buscando seus registros salvos.</p></div>
         ) : filteredActivities.length ? (
           <div className="activity-list">
             {filteredActivities.map((activity) => (
               <article className="activity-card" key={activity.id}>
-                <div className="activity-icon">✳</div>
+                {activity.image ? <img className="activity-image" src={activity.image} alt={activity.title} /> : <div className="activity-icon">✳</div>}
                 <div className="activity-info"><span className="activity-subject">{activity.subject}</span><h4>{activity.title}</h4><p>{activity.description || 'Sem descrição.'}</p><small>CRIADA EM {formatDate(activity.createdAt)}{activity.updatedAt ? ` · EDITADA EM ${formatDate(activity.updatedAt)}` : ''}</small></div>
                 <div className="activity-actions"><button onClick={() => openEditForm(activity)} aria-label={`Editar ${activity.title}`}>EDITAR</button><button onClick={() => removeActivity(activity.id)} aria-label={`Excluir ${activity.title}`}>EXCLUIR</button></div>
               </article>
