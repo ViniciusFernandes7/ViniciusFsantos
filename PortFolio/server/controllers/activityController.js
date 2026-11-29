@@ -9,7 +9,7 @@ import {
 
 const areas = ['SESI', 'SENAI']
 
-function validateActivity(data, partial = false) {
+function validateActivity(data = {}, partial = false) {
   const allowedFields = ['title', 'description', 'subject', 'area']
   const hasInvalidField = Object.keys(data).some((field) => !allowedFields.includes(field))
 
@@ -45,7 +45,7 @@ function validateActivity(data, partial = false) {
   return null
 }
 
-function cleanData(data) {
+function cleanData(data = {}) {
   const cleaned = { ...data }
 
   for (const field of ['title', 'description', 'subject']) {
