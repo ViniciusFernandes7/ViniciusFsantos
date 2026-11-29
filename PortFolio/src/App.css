@@ -136,3 +136,5 @@
 .login-error { padding: 10px; color: #ff9da3; background: #d52b3518; border: 1px solid #d52b3555; font-size: 12px; }
 .logout-button { padding: 9px 14px; color: var(--gold); background: transparent; border: 1px solid var(--line); font: 600 11px 'Barlow Condensed', sans-serif; letter-spacing: 1px; cursor: pointer; }
 .logout-button:hover { border-color: var(--gold); }
+
+.login-panel { width: min(460px, 100%); margin: 22px 0; }
