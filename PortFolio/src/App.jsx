@@ -109,7 +109,7 @@ function App() {
 
       <section className="hero" id="inicio">
         <div className="hero-copy">
-          <h1>Vinicius<br /><span>Fernandes.</span></h1>
+          <h1>Vinicius<br /><span>Fernandes</span></h1>
           <a className="hero-link" href="#areas">ACESSAR MEU PORTFÓLIO <span>↓</span></a>
         </div>
         <div className="reactor-wrap" aria-label="Reator Arc ilustrativo">
