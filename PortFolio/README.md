@@ -2,6 +2,14 @@
 
 Projeto de portfólio escolar feito com React, Vite e uma API simples em Express.
 
+## Configurar o acesso
+
+1. Faça uma cópia do arquivo `.env.example` e dê o nome `.env`.
+2. Abra o arquivo `.env` e preencha `LOGIN_USUARIO` e `LOGIN_SENHA` com seus dados de acesso.
+3. Não envie o arquivo `.env` ao GitHub. Ele já está protegido pelo `.gitignore`.
+
+O login protege as rotas das atividades. A sessão dura até 8 horas ou até você sair. Ao reiniciar o servidor, será necessário entrar novamente.
+
 ## Como executar
 
 Dentro da pasta `PortFolio`, instale as dependências:
