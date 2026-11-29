@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { verificarSessao } from '../controllers/authController.js'
 import {
   listActivities,
   getActivity,
@@ -12,9 +13,9 @@ const router = Router()
 
 router.get('/', listActivities)
 router.get('/:id', getActivity)
-router.post('/', createActivity)
-router.put('/:id', updateActivity)
-router.patch('/:id', patchActivity)
-router.delete('/:id', deleteActivity)
+router.post('/', verificarSessao, createActivity)
+router.put('/:id', verificarSessao, updateActivity)
+router.patch('/:id', verificarSessao, patchActivity)
+router.delete('/:id', verificarSessao, deleteActivity)
 
 export default router
