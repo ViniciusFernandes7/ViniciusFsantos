@@ -14,7 +14,7 @@ function validateActivity(data = {}, partial = false) {
     return 'Envie os dados como um objeto JSON.'
   }
 
-  const allowedFields = ['title', 'description', 'subject', 'area']
+  const allowedFields = ['title', 'description', 'subject', 'area', 'image']
   const hasInvalidField = Object.keys(data).some((field) => !allowedFields.includes(field))
 
   if (hasInvalidField) return 'Campo inválido.'
@@ -35,7 +35,7 @@ function validateActivity(data = {}, partial = false) {
     return 'Informe uma matéria válida.'
   }
 
-  if (data.description !== undefined && typeof data.description !== 'string') {
+  if (data.image !== undefined && data.image !== '' && (typeof data.image !== 'string' || !/^data:image\\/(jpeg|png|webp);base64,/.test(data.image))) {\n    return 'A imagem deve ser JPG, PNG ou WEBP.'\n  }\n\n  if (data.image && data.image.length > 2800000) return 'A imagem deve ter no máximo 2 MB.'\n\n  if (data.description !== undefined && typeof data.description !== 'string') {
     return 'A descrição deve ser um texto.'
   }
 
