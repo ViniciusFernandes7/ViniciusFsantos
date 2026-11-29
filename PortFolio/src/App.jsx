@@ -178,12 +178,14 @@ function App() {
         <a className="brand" href="#inicio" aria-label="Portfólio de Vinicius Fernandes">
           <span className="brand-light">PORTFÓLIO DE VINICIUS FERNANDES</span>
         </a>
-        <span className="system-status"><span className="status-dot" />J.A.R.V.I.S. ONLINE</span>
-        {autenticado ? (
-          <button className="logout-button" onClick={fazerLogout}>SAIR DA ÁREA ADMIN</button>
-        ) : (
-          <button className="logout-button" onClick={() => setMostrarLogin((atual) => !atual)}>{mostrarLogin ? 'FECHAR LOGIN' : 'LOGIN ADMIN'}</button>
-        )}
+        <div className="topbar-actions">
+          <span className="system-status"><span className="status-dot" />J.A.R.V.I.S. ONLINE</span>
+          {autenticado ? (
+            <button className="logout-button" onClick={fazerLogout}>SAIR DA ÁREA ADMIN</button>
+          ) : (
+            <button className="logout-button" onClick={() => setMostrarLogin((atual) => !atual)}>{mostrarLogin ? 'FECHAR LOGIN' : 'LOGIN ADMIN'}</button>
+          )}
+        </div>
       </header>
 
       {mostrarLogin && !autenticado && (
