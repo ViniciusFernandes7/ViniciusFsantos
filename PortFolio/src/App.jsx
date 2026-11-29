@@ -20,6 +20,7 @@ function App() {
   const [usuario, setUsuario] = useState('')
   const [senha, setSenha] = useState('')
   const [erroLogin, setErroLogin] = useState('')
+  const [mostrarLogin, setMostrarLogin] = useState(false)
   const [activeArea, setActiveArea] = useState('SESI')
   const [activities, setActivities] = useState([])
   const [loading, setLoading] = useState(true)
@@ -33,28 +34,20 @@ function App() {
     fetch('/api/auth/status')
       .then((response) => response.json())
       .then((data) => setAutenticado(data.autenticado))
-      .catch(() => setErroLogin('Não foi possível conectar ao servidor.'))
+      .catch(() => setErroLogin('Não foi possível verificar o acesso.'))
       .finally(() => setVerificandoLogin(false))
   }, [])
 
   useEffect(() => {
-    if (!autenticado) return
-
     fetch('/api/activities')
       .then((response) => {
-        if (response.status === 401) {
-          setAutenticado(false)
-          throw new Error('Sua sessão terminou. Entre novamente.')
-        }
         if (!response.ok) throw new Error('Falha ao carregar atividades.')
         return response.json()
       })
-      .then((data) => {
-        if (data) setActivities(data)
-      })
+      .then((data) => setActivities(data))
       .catch((error) => setNotice(error.message || 'Não foi possível conectar à API.'))
       .finally(() => setLoading(false))
-  }, [autenticado])
+  }, [])
 
   async function fazerLogin(event) {
     event.preventDefault()
@@ -69,6 +62,7 @@ function App() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.message || 'Não foi possível entrar.')
       setAutenticado(true)
+      setMostrarLogin(false)
       setSenha('')
     } catch (error) {
       setErroLogin(error.message)
@@ -78,7 +72,7 @@ function App() {
   async function fazerLogout() {
     await fetch('/api/auth/logout', { method: 'POST' })
     setAutenticado(false)
-    setActivities([])
+    setMostrarLogin(false)
     setSenha('')
     setUsuario('')
   }
@@ -180,17 +174,24 @@ function App() {
     return () => window.clearTimeout(timeout)
   }, [notice])
 
-  if (verificandoLogin) {
-    return <main className="login-page"><p>Verificando acesso...</p></main>
-  }
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#inicio" aria-label="Portfólio de Vinicius Fernandes">
+          <span className="brand-light">PORTFÓLIO DE VINICIUS FERNANDES</span>
+        </a>
+        {autenticado ? (
+          <button className="logout-button" onClick={fazerLogout}>SAIR DA ÁREA ADMIN</button>
+        ) : (
+          <button className="logout-button" onClick={() => setMostrarLogin((atual) => !atual)}>{mostrarLogin ? 'FECHAR LOGIN' : 'LOGIN ADMIN'}</button>
+        )}
+      </header>
 
-  if (!autenticado) {
-    return (
-      <main className="login-page">
-        <form className="login-box" onSubmit={fazerLogin}>
-          <span className="eyebrow">ÁREA RESTRITA</span>
-          <h1>Entrar no portfólio</h1>
-          <p>Digite seu usuário e sua senha para acessar suas atividades.</p>
+      {mostrarLogin && !autenticado && (
+        <form className="login-box login-panel" onSubmit={fazerLogin}>
+          <span className="eyebrow">ÁREA ADMINISTRATIVA</span>
+          <h2>Entrar para editar</h2>
+          <p>O portfólio é público. Faça login somente quando quiser adicionar, editar ou excluir atividades.</p>
           <label>Usuário
             <input value={usuario} onChange={(event) => setUsuario(event.target.value)} autoComplete="username" required />
           </label>
@@ -200,18 +201,7 @@ function App() {
           {erroLogin && <div className="login-error">{erroLogin}</div>}
           <button className="primary-button" type="submit">ENTRAR</button>
         </form>
-      </main>
-    )
-  }
-
-  return (
-    <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="#inicio" aria-label="Portfólio de Vinicius Fernandes">
-          <span className="brand-light">PORTFÓLIO DE VINICIUS FERNANDES</span>
-        </a>
-        <button className="logout-button" onClick={fazerLogout}>SAIR</button>
-      </header>
+      )}
 
       <section className="hero" id="inicio">
         <div className="hero-copy">
@@ -248,13 +238,13 @@ function App() {
           <div><span className="eyebrow">ARQUIVO {activeArea}</span><h3>Atividades</h3></div>
           <div className="toolbar-actions">
             <input className="search-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar atividade..." aria-label="Buscar atividade" />
-            <button className="primary-button" onClick={abrirNovaAtividade}><span>＋</span> NOVA ATIVIDADE</button>
+            {autenticado && <button className="primary-button" onClick={abrirNovaAtividade}><span>＋</span> NOVA ATIVIDADE</button>}
           </div>
         </div>
 
         {notice && <div className="notice" role="status">{notice}</div>}
 
-        {showForm && (
+        {autenticado && showForm && (
           <form className="activity-form" onSubmit={salvarAtividade}>
             <div className="form-heading"><div><span className="eyebrow">{editingId ? 'EDITAR REGISTRO' : 'NOVO REGISTRO'}</span><h3>{editingId ? 'Atualizar atividade' : 'Adicionar atividade'}</h3></div><button type="button" className="close-button" onClick={() => setShowForm(false)} aria-label="Fechar">×</button></div>
             <label>Título da atividade<input required maxLength="80" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Ex.: Projeto de matemática" /></label>
@@ -274,12 +264,12 @@ function App() {
               <article className="activity-card" key={activity.id}>
                 {activity.image ? <img className="activity-image" src={activity.image} alt={activity.title} /> : <div className="activity-icon">✳</div>}
                 <div className="activity-info"><span className="activity-subject">{activity.subject}</span><h4>{activity.title}</h4><p>{activity.description || 'Sem descrição.'}</p><small>CRIADA EM {formatarData(activity.createdAt)}{activity.updatedAt ? ` · EDITADA EM ${formatarData(activity.updatedAt)}` : ''}</small></div>
-                <div className="activity-actions"><button onClick={() => editarAtividade(activity)} aria-label={`Editar ${activity.title}`}>EDITAR</button><button onClick={() => excluirAtividade(activity.id)} aria-label={`Excluir ${activity.title}`}>EXCLUIR</button></div>
+                {autenticado && <div className="activity-actions"><button onClick={() => editarAtividade(activity)} aria-label={`Editar ${activity.title}`}>EDITAR</button><button onClick={() => excluirAtividade(activity.id)} aria-label={`Excluir ${activity.title}`}>EXCLUIR</button></div>}
               </article>
             ))}
           </div>
         ) : (
-          <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : `Adicione sua primeira atividade do ${activeArea} para começar a organizar seu portfólio.`}</p>{!search && <button className="secondary-button" onClick={abrirNovaAtividade}>ADICIONAR ATIVIDADE</button>}</div>
+          <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : `Adicione sua primeira atividade do ${activeArea} para começar a organizar seu portfólio.`}</p>{!search && autenticado && <button className="secondary-button" onClick={abrirNovaAtividade}>ADICIONAR ATIVIDADE</button>}</div>
         )}
       </section>
     </main>
