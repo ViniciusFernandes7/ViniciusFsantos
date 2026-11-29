@@ -204,7 +204,6 @@ function App() {
       <section className="hero" id="inicio">
         <div className="hero-copy">
           <h1>Vinicius<br /><span>Fernandes</span></h1>
-          <a className="hero-link" href="#sobre">SOBRE MIM <span>↓</span></a>
         </div>
         <div className="reactor-wrap" aria-hidden="true">
           <div className="reactor-glow" />
