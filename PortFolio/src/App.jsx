@@ -178,6 +178,7 @@ function App() {
         <a className="brand" href="#inicio" aria-label="Portfólio de Vinicius Fernandes">
           <span className="brand-light">PORTFÓLIO DE VINICIUS FERNANDES</span>
         </a>
+        <span className="system-status"><span className="status-dot" />J.A.R.V.I.S. ONLINE</span>
         {autenticado ? (
           <button className="logout-button" onClick={fazerLogout}>SAIR DA ÁREA ADMIN</button>
         ) : (
@@ -215,6 +216,14 @@ function App() {
         <span className="eyebrow">UM POUCO SOBRE MIM</span>
         <h2>Sobre mim</h2>
         <p>Edite este texto no arquivo src/App.jsx para contar um pouco sobre você, seus estudos, seus interesses e seus objetivos.</p>
+      </section>
+
+      <section className="ironman-section">
+        <div>
+          <span className="eyebrow">SISTEMA INSPIRADO NA STARK INDUSTRIES</span>
+          <h2>Homem de Ferro</h2>
+        </div>
+        <p>Tony Stark é um inventor e engenheiro brilhante que desenvolve uma armadura tecnológica para se tornar o Homem de Ferro. Com inteligência, criatividade e tecnologia, ele transforma ideias em soluções. O reator arcano é uma das marcas mais conhecidas de sua armadura e representa a energia que mantém o sistema funcionando.</p>
       </section>
 
       <section className="workspace" id="areas">
