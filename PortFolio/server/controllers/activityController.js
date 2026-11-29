@@ -10,6 +10,10 @@ import {
 const areas = ['SESI', 'SENAI']
 
 function validateActivity(data = {}, partial = false) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return 'Envie os dados como um objeto JSON.'
+  }
+
   const allowedFields = ['title', 'description', 'subject', 'area']
   const hasInvalidField = Object.keys(data).some((field) => !allowedFields.includes(field))
 
