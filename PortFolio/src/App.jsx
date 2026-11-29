@@ -16,7 +16,6 @@ function App() {
   }, [])
 
   const [autenticado, setAutenticado] = useState(false)
-  const [verificandoLogin, setVerificandoLogin] = useState(true)
   const [usuario, setUsuario] = useState('')
   const [senha, setSenha] = useState('')
   const [erroLogin, setErroLogin] = useState('')
@@ -35,7 +34,6 @@ function App() {
       .then((response) => response.json())
       .then((data) => setAutenticado(data.autenticado))
       .catch(() => setErroLogin('Não foi possível verificar o acesso.'))
-      .finally(() => setVerificandoLogin(false))
   }, [])
 
   useEffect(() => {
