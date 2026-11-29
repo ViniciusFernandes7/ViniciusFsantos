@@ -54,7 +54,8 @@
 .secondary-button:hover { background: #d6a85c16; }
 .notice { margin-top: 18px; padding: 12px 15px; color: #8fe0b2; background: #53c98a12; border: 1px solid #53c98a44; font-size: 13px; }
 .activity-list { display: grid; gap: 10px; margin-top: 18px; }
-.activity-card { display: flex; align-items: center; gap: 18px; padding: 20px; background: linear-gradient(110deg, #151a23, #10141b); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }\n.activity-card:hover { border-color: #8d343b; transform: translateY(-2px); }
+.activity-card { display: flex; align-items: center; gap: 18px; padding: 20px; background: linear-gradient(110deg, #151a23, #10141b); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
+.activity-card:hover { border-color: #8d343b; transform: translateY(-2px); }
 .activity-icon { flex: 0 0 42px; height: 42px; display: grid; place-items: center; color: var(--gold); border: 1px solid #d6a85c55; font-size: 20px; }
 .activity-info { flex: 1; min-width: 0; }
 .activity-subject { color: var(--gold); font-size: 10px; }
