@@ -20,7 +20,7 @@ npm run dev
 - API: http://localhost:3001
 - Verificar API: http://localhost:3001/api/health
 
-Os dados ficam salvos em `server/data/activities.json`.
+As atividades e as imagens ficam salvas em `server/data/activities.json`. O servidor cria uma cópia de segurança em `activities.json.bak` antes de cada gravação. As imagens aceitas são JPG, PNG e WEBP, com até 2 MB.
 
 ## Organização do backend
 
@@ -58,7 +58,8 @@ Envie o corpo como JSON:
   "title": "Projeto de matemática",
   "description": "Atividade do segundo bimestre.",
   "subject": "Matemática",
-  "area": "SESI"
+  "area": "SESI",
+  "image": "data:image/png;base64,..."
 }
 ```
 
