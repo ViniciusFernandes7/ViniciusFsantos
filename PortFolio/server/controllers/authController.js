@@ -1,14 +1,40 @@
-import { randomUUID, timingSafeEqual } from 'node:crypto'
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 
-const sessoes = new Map()
 const nomeCookie = 'portfolio_sessao'
 const duracaoSessao = 8 * 60 * 60 * 1000
 
-function comparar(valor1, valor2) {
-  if (typeof valor1 !== 'string' || typeof valor2 !== 'string') return false
-  const a = Buffer.from(valor1)
-  const b = Buffer.from(valor2)
-  return a.length === b.length && timingSafeEqual(a, b)
+function gerarAssinatura(conteudo) {
+  const segredo = process.env.LOGIN_TOKEN_SECRET || process.env.LOGIN_SENHA || ''
+  return createHmac('sha256', segredo).update(conteudo).digest('base64url')
+}
+
+function criarToken() {
+  const dados = Buffer.from(JSON.stringify({
+    id: randomUUID(),
+    exp: Date.now() + duracaoSessao,
+  })).toString('base64url')
+
+  return dados + '.' + gerarAssinatura(dados)
+}
+
+function validarToken(token) {
+  if (typeof token !== 'string' || !token.includes('.')) return false
+
+  const [dados, assinatura] = token.split('.')
+  if (!dados || !assinatura) return false
+
+  const assinaturaEsperada = gerarAssinatura(dados)
+  const a = Buffer.from(assinatura)
+  const b = Buffer.from(assinaturaEsperada)
+
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return false
+
+  try {
+    const sessao = JSON.parse(Buffer.from(dados, 'base64url').toString())
+    return Number(sessao.exp) > Date.now()
+  } catch {
+    return false
+  }
 }
 
 function lerCookie(req) {
@@ -18,11 +44,7 @@ function lerCookie(req) {
 }
 
 export function verificarSessao(req, res, next) {
-  const token = lerCookie(req)
-  const validade = sessoes.get(token)
-
-  if (!token || !validade || validade < Date.now()) {
-    sessoes.delete(token)
+  if (!validarToken(lerCookie(req))) {
     return res.status(401).json({ message: 'Faça login para continuar.' })
   }
 
@@ -30,9 +52,14 @@ export function verificarSessao(req, res, next) {
 }
 
 export function statusLogin(req, res) {
-  const token = lerCookie(req)
-  const validade = sessoes.get(token)
-  return res.json({ autenticado: Boolean(token && validade && validade >= Date.now()) })
+  return res.json({ autenticado: validarToken(lerCookie(req)) })
+}
+
+function comparar(valor1, valor2) {
+  if (typeof valor1 !== 'string' || typeof valor2 !== 'string') return false
+  const a = Buffer.from(valor1)
+  const b = Buffer.from(valor2)
+  return a.length === b.length && timingSafeEqual(a, b)
 }
 
 export function entrar(req, res) {
@@ -41,20 +68,19 @@ export function entrar(req, res) {
   const { usuario, senha } = req.body || {}
 
   if (!usuarioCorreto || !senhaCorreta) {
-    return res.status(500).json({ message: 'Configure o usuário e a senha no arquivo .env.' })
+    return res.status(500).json({ message: 'Configure LOGIN_USUARIO e LOGIN_SENHA nas variáveis de ambiente da Vercel.' })
   }
 
   if (!comparar(usuario, usuarioCorreto) || !comparar(senha, senhaCorreta)) {
     return res.status(401).json({ message: 'Usuário ou senha incorretos.' })
   }
 
-  const token = randomUUID()
-  sessoes.set(token, Date.now() + duracaoSessao)
+  const token = criarToken()
 
   res.cookie(nomeCookie, token, {
     httpOnly: true,
-    sameSite: 'strict',
-    secure: false,
+    sameSite: 'lax',
+    secure: process.env.VERCEL === '1',
     maxAge: duracaoSessao,
     path: '/',
   })
@@ -63,8 +89,11 @@ export function entrar(req, res) {
 }
 
 export function sair(req, res) {
-  const token = lerCookie(req)
-  sessoes.delete(token)
-  res.clearCookie(nomeCookie, { httpOnly: true, sameSite: 'strict', path: '/' })
+  res.clearCookie(nomeCookie, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.VERCEL === '1',
+    path: '/',
+  })
   return res.json({ message: 'Você saiu da sua conta.' })
 }
