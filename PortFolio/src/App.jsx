@@ -20,7 +20,7 @@ function App() {
   const [senha, setSenha] = useState('')
   const [erroLogin, setErroLogin] = useState('')
   const [mostrarLogin, setMostrarLogin] = useState(false)
-  const [activeArea, setActiveArea] = useState('SESI')
+  const activeArea = 'SENAI'
   const [activities, setActivities] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -75,16 +75,11 @@ function App() {
     setUsuario('')
   }
 
-  const areaActivities = useMemo(
-    () => activities.filter((item) => item.area === activeArea),
-    [activities, activeArea],
-  )
-
-  const filteredActivities = areaActivities.filter((item) =>
+  const filteredActivities = useMemo(() => activities.filter((item) =>
     `${item.title} ${item.subject} ${item.description}`
       .toLowerCase()
       .includes(search.toLowerCase()),
-  )
+  ), [activities, search])
 
   function abrirNovaAtividade() {
     setEditingId(null)
@@ -226,16 +221,8 @@ function App() {
           <div className="total-count"><strong>{activities.length.toString().padStart(2, '0')}</strong><span>ATIVIDADES<br />REGISTRADAS</span></div>
         </div>
 
-        <div className="area-tabs" role="tablist" aria-label="Área escolar">
-          {['SESI', 'SENAI'].map((area) => (
-            <button key={area} className={activeArea === area ? 'area-tab active' : 'area-tab'} onClick={() => { setActiveArea(area); setSearch(''); setShowForm(false) }} role="tab" aria-selected={activeArea === area}>
-              <span className="tab-symbol">{area === 'SESI' ? '01' : '02'}</span><span><b>{area}</b><small>{area === 'SESI' ? 'ENSINO MÉDIO' : 'FORMAÇÃO TÉCNICA'}</small></span><span className="tab-arrow">↗</span>
-            </button>
-          ))}
-        </div>
-
         <div className="activity-toolbar">
-          <div><span className="eyebrow">ARQUIVO {activeArea}</span><h3>Atividades</h3></div>
+          <div><span className="eyebrow">MEU PORTFÓLIO</span><h3>Minhas atividades</h3></div>
           <div className="toolbar-actions">
             <input className="search-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar atividade..." aria-label="Buscar atividade" />
             {autenticado && <button className="primary-button" onClick={abrirNovaAtividade}><span>＋</span> NOVA ATIVIDADE</button>}
@@ -269,7 +256,7 @@ function App() {
             ))}
           </div>
         ) : (
-          <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : `Adicione sua primeira atividade do ${activeArea} para começar a organizar seu portfólio.`}</p>{!search && autenticado && <button className="secondary-button" onClick={abrirNovaAtividade}>ADICIONAR ATIVIDADE</button>}</div>
+          <div className="empty-state"><div className="empty-symbol">＋</div><h3>Nenhuma atividade por aqui</h3><p>{search ? 'Não encontramos resultados para sua busca.' : 'Adicione sua primeira atividade para começar a organizar seu portfólio.'}</p>{!search && autenticado && <button className="secondary-button" onClick={abrirNovaAtividade}>ADICIONAR ATIVIDADE</button>}</div>
         )}
       </section>
 
