@@ -217,7 +217,7 @@ function App() {
       <section className="about-section" id="sobre">
         <span className="eyebrow">UM POUCO SOBRE MIM</span>
         <h2>Sobre mim</h2>
-        <p>Edite este texto no arquivo src/App.jsx para contar um pouco sobre você, seus estudos, seus interesses e seus objetivos.</p>
+        <p>Meu nome é Vinicius Fernandes, tenho 17 anos e estou cursando o 3º ano do Ensino Médio, no itinerário técnico de Informática. Durante minha trajetória escolar, venho desenvolvendo conhecimentos em tecnologia, programação e criação de projetos. Sou dedicado, responsável e estou sempre buscando aprender coisas novas e ampliar meus conhecimentos.</p>
       </section>
 
       <section className="workspace" id="areas">
