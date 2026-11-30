@@ -3,6 +3,15 @@ import './App.css'
 
 const emptyForm = { title: '', description: '', subject: '', image: '' }
 
+async function lerResposta(response) {
+  const texto = await response.text()
+  try {
+    return texto ? JSON.parse(texto) : {}
+  } catch {
+    throw new Error('A API não respondeu em JSON. Verifique a implantação na Vercel e tente novamente.')
+  }
+}
+
 function formatarData(value) {
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
@@ -31,7 +40,7 @@ function App() {
 
   useEffect(() => {
     fetch('/api/auth/status')
-      .then((response) => response.json())
+      .then((response) => lerResposta(response))
       .then((data) => setAutenticado(data.autenticado))
       .catch(() => setErroLogin('Não foi possível verificar o acesso.'))
   }, [])
@@ -40,7 +49,7 @@ function App() {
     fetch('/api/activities')
       .then((response) => {
         if (!response.ok) throw new Error('Falha ao carregar atividades.')
-        return response.json()
+        return lerResposta(response)
       })
       .then((data) => setActivities(data))
       .catch((error) => setNotice(error.message || 'Não foi possível conectar à API.'))
@@ -57,7 +66,7 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ usuario, senha }),
       })
-      const data = await response.json()
+      const data = await lerResposta(response)
       if (!response.ok) throw new Error(data.message || 'Não foi possível entrar.')
       setAutenticado(true)
       setMostrarLogin(false)
@@ -129,7 +138,7 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, area: activeArea }),
       })
-      const result = await response.json()
+      const result = await lerResposta(response)
       if (!response.ok) throw new Error(result.message || 'Não foi possível salvar.')
 
       if (editingId) {
@@ -152,7 +161,7 @@ function App() {
 
     try {
       const response = await fetch(`/api/activities/${id}`, { method: 'DELETE' })
-      const result = await response.json()
+      const result = await lerResposta(response)
       if (!response.ok) throw new Error(result.message || 'Não foi possível excluir.')
       setActivities((current) => current.filter((item) => item.id !== id))
       setNotice('Atividade excluída.')
